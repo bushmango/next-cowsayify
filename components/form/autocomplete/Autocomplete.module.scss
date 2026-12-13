@@ -1,3 +1,4 @@
+@use 'sass:color';
 @mixin transition($args...) {
   -webkit-transition: $args;
   -moz-transition: $args;
@@ -37,7 +38,7 @@
 }
 
 .selectedSuggestion {
-  background-color: mix(white, #1955a6, 80%);
+  background-color: color.mix(white, #1955a6, 80%);
 }
 
 .suggestionList {

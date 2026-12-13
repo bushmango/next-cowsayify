@@ -1,5 +1,5 @@
-@import './../styles/mixins.module.scss';
-@import './../styles/base.module.scss';
+@use '../styles/mixins.module.scss' as *;
+@use '../styles/base.module.scss' as *;
 
 .link {
   margin: 5px;

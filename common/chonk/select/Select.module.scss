@@ -1,5 +1,7 @@
-@import './../styles/mixins.module.scss';
-@import './../styles/base.module.scss';
+@use 'sass:math';
+@use 'sass:color';
+@use '../styles/mixins.module.scss' as *;
+@use '../styles/base.module.scss' as *;
 
 .container {
   position: relative;
@@ -18,14 +20,14 @@
     border-bottom: solid 1px $color1;
 
     &.selected {
-      outline: solid 2px lighten($color1, 10%);
+      outline: solid 2px color.adjust($color1, $lightness: 10%);
     }
   }
 }
 
 .textInput {
-  border: solid $thickness/2 $color1;
-  margin: $thickness/2;
+  border: solid math.div($thickness, 2) $color1;
+  margin: math.div($thickness, 2);
 
   cursor: pointer;
 
