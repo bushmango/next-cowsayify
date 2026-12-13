@@ -1,7 +1,11 @@
 /* This example requires Tailwind CSS v2.0+ */
 import { Fragment } from 'react'
 import { Disclosure, Menu, Transition } from '@headlessui/react'
-import { BellIcon, MenuIcon, XIcon } from '@heroicons/react/outline'
+import {
+  BellIcon,
+  Bars3Icon as MenuIcon,
+  XMarkIcon as XIcon,
+} from '@heroicons/react/24/outline'
 import { cowsayifyLinks } from './cowsayifyLinks'
 import { NextRouter, useRouter } from 'next/router'
 import Link from 'next/link'
@@ -54,39 +58,39 @@ export function CowsayifyHeader() {
                   <div className='flex'>
                     <div className='flex-shrink-0 flex items-center '>
                       <Link href={'/'}>
-                        <a>
-                          <img
-                            className='block lg:hidden h-16 w-auto rounded-lg'
-                            src='/images/cowsayify-logo.png'
-                            alt='Cow Logo'
-                          />
-                          <img
-                            className='hidden lg:block h-16 w-auto rounded-lg'
-                            src='/images/cowsayify-logo.png'
-                            alt='Cow Logo'
-                          />
-                        </a>
+
+                        <img
+                          className='block lg:hidden h-16 w-auto rounded-lg'
+                          src='/images/cowsayify-logo.png'
+                          alt='Cow Logo'
+                        />
+                        <img
+                          className='hidden lg:block h-16 w-auto rounded-lg'
+                          src='/images/cowsayify-logo.png'
+                          alt='Cow Logo'
+                        />
+
                       </Link>
                     </div>
                     <div className='hidden sm:-my-px sm:ml-6 sm:flex sm:space-x-8'>
                       {cowsayifyLinks.map((item) => {
                         const isCurrent = isCurrentLink(item.href, router)
                         return (
-                          <Link key={item.text} href={item.href}>
-                            <a
-                              href={item.href}
-                              className={classNames(
-                                isCurrent
-                                  ? 'border-indigo-500 text-gray-900 dark:text-gray-300'
-                                  : 'border-transparent text-gray-500 dark:text-gray-400 hover:border-gray-300 hover:text-gray-700',
-                                'inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium',
-                              )}
-                              aria-current={isCurrent ? 'page' : undefined}
-                            >
-                              {item.text}
-                            </a>
+                          <Link
+                            key={item.text}
+                            href={item.href}
+                            className={classNames(
+                              isCurrent
+                                ? 'border-indigo-500 text-gray-900 dark:text-gray-300'
+                                : 'border-transparent text-gray-500 dark:text-gray-400 hover:border-gray-300 hover:text-gray-700',
+                              'inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium',
+                            )}
+                            aria-current={isCurrent ? 'page' : undefined}>
+
+                            {item.text}
+
                           </Link>
-                        )
+                        );
                       })}
                     </div>
                     {/* <div className='hidden md:flex ml-3 items-center'>
@@ -153,7 +157,7 @@ export function CowsayifyHeader() {
         </Disclosure>
       </div>
     </>
-  )
+  );
 }
 
 export const ProfileDropdown = () => {

@@ -1,5 +1,3 @@
-import fetch from 'isomorphic-unfetch'
-
 import {
   createError,
   createRequesting,
@@ -10,7 +8,7 @@ import _ from 'lodash'
 import { browser } from '../browser/browser-sidecar'
 import { log } from '../log/log'
 
-export async function post<T>(
+export async function post<T extends {}>(
   url: string,
   data?: any,
   onProgress?: (r: IApiRequestState<T>) => void,
@@ -104,6 +102,6 @@ export async function request<T extends {}>(
   }
 }
 
-export async function getFile<T>(url: string, data: any) {
+export async function getFile<T extends {}>(url: string, data: any) {
   return request<T>('GETFILE', url, data, () => {})
 }

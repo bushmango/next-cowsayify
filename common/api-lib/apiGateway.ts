@@ -43,8 +43,7 @@ export async function gateway(req: NextApiRequest, res: NextApiResponse) {
   let pathAction = paths[path]
   if (!pathAction) {
     res.status(404)
-    res.send('404 ' + path)
-    console.log('paths', paths)
+    res.send('not-found')
     return
   }
 

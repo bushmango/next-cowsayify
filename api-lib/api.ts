@@ -2,7 +2,6 @@ import { apiCowsGet } from './apiCowsGet-sidecar'
 import { apiCowsHistory } from './apiCowsHistory-sidecar'
 import { apiCowsSave } from './apiCowsSave-sidecar'
 import { apiFortune } from './apiFortune-sidecar'
-import { serverSideRenderRegister } from './serverSideRenderRegister'
 
 let isRegistered = false
 export function registerAll() {
@@ -13,7 +12,6 @@ export function registerAll() {
 
   console.log('registering api routes')
 
-  serverSideRenderRegister()
 
   apiCowsGet.register()
   apiCowsHistory.register()

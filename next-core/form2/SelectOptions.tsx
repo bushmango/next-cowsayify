@@ -1,6 +1,9 @@
 /* This example requires Tailwind CSS v2.0+ */
 import { Listbox, Transition } from '@headlessui/react'
-import { CheckIcon, SelectorIcon } from '@heroicons/react/solid'
+import {
+  CheckIcon,
+  ChevronUpDownIcon as SelectorIcon,
+} from '@heroicons/react/20/solid'
 import { Fragment } from 'react'
 import { classNames } from './classNames'
 

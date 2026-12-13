@@ -37,11 +37,12 @@ export const Cowsaid = (props: { hk: string; prefetched?: any }) => {
     let options = {} as any
     let text = ''
     if (data && data.item) {
-      options = data.item.options
-      options = JSON.parse(options || {})
+      try {
+        options = JSON.parse(data.item.options || '{}')
+      } catch (err) {
+        options = {}
+      }
     }
-
-    console.log('prefetched', prefetched, data)
 
     text = options.text || ''
 

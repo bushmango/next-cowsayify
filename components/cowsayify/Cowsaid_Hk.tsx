@@ -6,16 +6,16 @@ import { CowsaidPage } from '../../components/cowsayify/CowsaidPage'
 import { GetServerSideProps } from 'next'
 
 import { apiCowsGet } from '../../api-lib/apiCowsGet-sidecar'
-import { serverSideRenderRegister } from '../../api-lib/serverSideRenderRegister'
 
 export const Cowsaid_Hk_getServerSideProps: GetServerSideProps = async (
   context,
 ) => {
   try {
     const { hk } = context.params as any
-    serverSideRenderRegister()
+    if (!apiCowsGet.isValidHk(hk)) {
+      return { notFound: true }
+    }
     let prefetched = await apiCowsGet.getCow(hk) // sosCowsay.prefetchCow(hk)
-    console.log('prefetched', prefetched)
     return { props: { hk, prefetched } }
   } catch (err) {
     console.log(err)
@@ -24,7 +24,7 @@ export const Cowsaid_Hk_getServerSideProps: GetServerSideProps = async (
         hk: 'err',
         prefetched: {
           isSucess: false,
-          item: { text: 'prefetch error ' + err },
+          item: null,
         },
       },
     }

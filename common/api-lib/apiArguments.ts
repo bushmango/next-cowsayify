@@ -2,8 +2,8 @@ import { NextApiRequest } from 'next'
 import { l } from '../lodash/lodash'
 
 export function getArgumentBoolean(req: NextApiRequest, key: string): boolean {
-  let arg = req.body[key] as string | null | undefined | boolean
-  if (l.isNil(key)) {
+  let arg = req.body?.[key] as string | null | undefined | boolean
+  if (l.isNil(arg)) {
     return false
   }
   if (l.isString(arg)) {
@@ -21,11 +21,12 @@ export function getArgumentBoolean(req: NextApiRequest, key: string): boolean {
   return false
 }
 export function getArgumentString(req: NextApiRequest, key: string): string {
-  let arg = req.body[key] as string | null | undefined
+  let arg: unknown = req.body?.[key]
   if (l.isNil(arg)) {
-    arg = req.query[key] as string
+    arg = req.query[key]
   }
-  return arg || ''
+  // Reject objects/arrays so callers always get a plain string
+  return typeof arg === 'string' ? arg : ''
 }
 export function getRequiredArgumentString(
   req: NextApiRequest,

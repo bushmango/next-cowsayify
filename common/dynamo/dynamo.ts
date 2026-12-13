@@ -1,5 +1,16 @@
-import AWS, { DynamoDB } from 'aws-sdk'
-import { DocumentClient } from 'aws-sdk/clients/dynamodb'
+import {
+  CreateTableCommand,
+  DynamoDBClient,
+  KeySchemaElement,
+  AttributeDefinition,
+} from '@aws-sdk/client-dynamodb'
+import {
+  BatchWriteCommand,
+  DynamoDBDocumentClient,
+  GetCommand,
+  PutCommand,
+  ScanCommand,
+} from '@aws-sdk/lib-dynamodb'
 import _ from 'lodash'
 import { log } from '../log/log'
 
@@ -10,7 +21,7 @@ export const DataToDynamoDataMap = {
   binary: 'B',
   boolean: 'BOOL',
   //date: 'S',
-}
+} as const
 
 export interface ITableMetadata {
   tableName: string
@@ -21,15 +32,24 @@ export interface ITableMetadata {
   }
 }
 
-let _dynamoDb: DynamoDB // = new AWS.DynamoDB({ apiVersion: '2012-08-10' })
-let _docClient: DocumentClient // = new AWS.DynamoDB.DocumentClient()
+let _dynamoDb: DynamoDBClient | undefined
+let _docClient: DynamoDBDocumentClient | undefined
+
 export function getDynamo() {
   if (!_dynamoDb) {
-    _dynamoDb = new AWS.DynamoDB({ apiVersion: '2012-08-10' })
-    // _dynamoDb = new AWS.DynamoDB()
+    const accessKeyId = process.env.APP_AWS_ACCESS_KEY_ID
+    const secretAccessKey = process.env.APP_AWS_SECRET_ACCESS_KEY
+    _dynamoDb = new DynamoDBClient({
+      region: process.env.APP_AWS_REGION,
+      // Fall back to the default AWS credential chain when not set explicitly
+      credentials:
+        accessKeyId && secretAccessKey
+          ? { accessKeyId, secretAccessKey }
+          : undefined,
+    })
   }
   if (!_docClient) {
-    _docClient = new AWS.DynamoDB.DocumentClient()
+    _docClient = DynamoDBDocumentClient.from(_dynamoDb)
   }
   return { dynamoDb: _dynamoDb, docClient: _docClient }
 }
@@ -38,14 +58,17 @@ export async function scan(
   tableMetadata: ITableMetadata,
   LastEvaluatedKey: any = undefined,
   ProjectionExpression: string | undefined = undefined,
+  Limit: number | undefined = undefined,
 ) {
-  const params = {
-    TableName: tableMetadata.tableName,
-    ExclusiveStartKey: LastEvaluatedKey,
-    ProjectionExpression,
-  }
   let { docClient } = getDynamo()
-  return await docClient.scan(params).promise()
+  return await docClient.send(
+    new ScanCommand({
+      TableName: tableMetadata.tableName,
+      ExclusiveStartKey: LastEvaluatedKey,
+      ProjectionExpression,
+      Limit,
+    }),
+  )
 }
 
 export async function get(
@@ -53,94 +76,62 @@ export async function get(
   key: string,
   range?: string,
 ) {
-  const params: any = {
-    TableName: tableMetadata.tableName,
-    Key: {
-      [tableMetadata.hashKey]: key,
-    },
+  const Key: Record<string, any> = {
+    [tableMetadata.hashKey]: key,
   }
   if (tableMetadata.rangeKey) {
-    params.Key[tableMetadata.rangeKey] = range
+    Key[tableMetadata.rangeKey] = range
   }
 
   let { docClient } = getDynamo()
-  let result = await docClient.get(params).promise()
-  log('dynamo', 'get', tableMetadata.tableName, key, range, result)
+  let result = await docClient.send(
+    new GetCommand({ TableName: tableMetadata.tableName, Key }),
+  )
+  log('dynamo', 'get', tableMetadata.tableName, key, range)
   return result
 }
 
 export async function put(tableMetadata: ITableMetadata, item: any) {
-  const params = {
-    TableName: tableMetadata.tableName,
-    Item: item,
-  }
   let { docClient } = getDynamo()
-  return await docClient.put(params).promise()
+  return await docClient.send(
+    new PutCommand({ TableName: tableMetadata.tableName, Item: item }),
+  )
 }
 
 export async function putBulk(tableMetadata: ITableMetadata, items: any[]) {
   let putRequests = _.map(items, (c) => {
     let item: any = {}
     _.forOwn(c, (val, key) => {
-      let metaType = tableMetadata.data[key]
-      let dynamoType = DataToDynamoDataMap[metaType]
-      // item[key] = {
-      //   [dynamoType]: '' + val,
-      // }
       item[key] = val
     })
     return { PutRequest: { Item: item } }
   })
 
-  // log('dynamo', 'put bulk', () => JSON.stringify(putRequests, null, 2))
-
-  let params: any = {
-    // BatchWriteItemInput = {
-    RequestItems: {
-      [tableMetadata.tableName]: putRequests,
-    },
-  }
-
-  // params = {
-  //   RequestItems: {
-  //     ZIPCODES: [
-  //       {
-  //         PutRequest: {
-  //           Item: {
-  //             ZIP: 'test1234', //{ S: 'test12345' },
-  //           },
-  //         },
-  //       },
-  //       // {
-  //       //   PutRequest: {
-  //       //     Item: {
-  //       //       ZIP: { S: 'test12346' },
-  //       //     },
-  //       //   },
-  //       // },
-  //     ],
-  //   },
-  // } as any
-
-  // log('dynamo', 'put bulk', () => JSON.stringify(params, null, 2))
   let { docClient } = getDynamo()
-  return await docClient.batchWrite(params).promise()
+  return await docClient.send(
+    new BatchWriteCommand({
+      RequestItems: {
+        [tableMetadata.tableName]: putRequests,
+      },
+    }),
+  )
 }
 
 export async function createTable(tableMetadata: ITableMetadata) {
   log('dynamo', 'create table', tableMetadata.tableName)
 
-  let KeySchema = [
+  let KeySchema: KeySchemaElement[] = [
     {
       AttributeName: tableMetadata.hashKey,
       KeyType: 'HASH',
     },
   ]
-  let AttributeDefinitions: any[] = [
+  let AttributeDefinitions: AttributeDefinition[] = [
     {
       AttributeName: tableMetadata.hashKey,
-      AttributeType:
-        DataToDynamoDataMap[tableMetadata.data[tableMetadata.hashKey]],
+      AttributeType: DataToDynamoDataMap[
+        tableMetadata.data[tableMetadata.hashKey]
+      ] as any,
     },
   ]
   if (tableMetadata.rangeKey) {
@@ -150,17 +141,18 @@ export async function createTable(tableMetadata: ITableMetadata) {
     })
     AttributeDefinitions.push({
       AttributeName: tableMetadata.rangeKey,
-      AttributeType:
-        DataToDynamoDataMap[tableMetadata.data[tableMetadata.rangeKey]],
+      AttributeType: DataToDynamoDataMap[
+        tableMetadata.data[tableMetadata.rangeKey]
+      ] as any,
     })
   }
   let { dynamoDb } = getDynamo()
-  return await dynamoDb
-    .createTable({
+  return await dynamoDb.send(
+    new CreateTableCommand({
       TableName: tableMetadata.tableName,
       KeySchema,
       AttributeDefinitions,
       BillingMode: 'PAY_PER_REQUEST',
-    })
-    .promise()
+    }),
+  )
 }
