@@ -27,10 +27,12 @@ export const Favicon = () => {
 }
 
 export const GoogleAnalyticsTags = () => {
+  if (!googleAnalytics.isEnabled()) {
+    return null
+  }
   return (
     <>
       {/* Global Site Tag (gtag.js) - Google Analytics */}
-      <link rel='manifest' href='/site.webmanifest'></link>
       <script async src={googleAnalytics.getScriptSrc()} />
       <script
         dangerouslySetInnerHTML={{
@@ -65,9 +67,10 @@ export const GoogleFonts = () => {
 export default class MyDocument extends Document {
   render() {
     return (
-      <Html className='h-full bg-gray-100'>
+      <Html lang='en' className='h-full bg-gray-100'>
         <Head>
           <Favicon />
+          <link rel='manifest' href='/site.webmanifest'></link>
           <GoogleAnalyticsTags />
           <GoogleFonts />
         </Head>

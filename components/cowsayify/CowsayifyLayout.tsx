@@ -7,12 +7,23 @@ import { CowsayifyHeader } from './CowsayifyHeader'
 import { MaintenanceBanner } from './MaintenanceBanner'
 import classes from './CowsayifyLayout.module.scss'
 
-// ' bg-white dark:bg-slate-800 '
+export const siteUrl = 'https://www.cowsayify.com'
+const defaultDescription =
+  'Make the cow say something! Create and share classic cowsay ASCII art messages with dozens of cows, moods and thought bubbles.'
 
 export const CowsayifyLayout = (props: {
   children: React.ReactNode
   title?: string
+  description?: string
+  // Path for the canonical URL, e.g. '/news'. Omit for pages that shouldn't have one.
+  path?: string
+  noIndex?: boolean
 }) => {
+  const title = (props.title || 'Cowsay') + ' | Cowsayify.com'
+  const description = props.description || defaultDescription
+  const canonical = props.path !== undefined ? siteUrl + props.path : undefined
+  const image = siteUrl + '/android-chrome-512x512.png'
+
   const isDarkMode = useAtomValue(darkmodeAtom)
 
   useEffect(() => {
@@ -28,9 +39,22 @@ export const CowsayifyLayout = (props: {
   return (
     <>
       <Head>
-        <title>{(props.title || 'Cowsay') + ' | Cowsayify.com'}</title>
+        <title>{title}</title>
         <meta charSet='utf-8' />
         <meta name='viewport' content='initial-scale=1.0, width=device-width' />
+        <meta name='description' content={description} />
+        {canonical && <link rel='canonical' href={canonical} />}
+        {props.noIndex && <meta name='robots' content='noindex' />}
+        <meta property='og:site_name' content='Cowsayify' />
+        <meta property='og:type' content='website' />
+        <meta property='og:title' content={title} />
+        <meta property='og:description' content={description} />
+        {canonical && <meta property='og:url' content={canonical} />}
+        <meta property='og:image' content={image} />
+        <meta name='twitter:card' content='summary' />
+        <meta name='twitter:title' content={title} />
+        <meta name='twitter:description' content={description} />
+        <meta name='twitter:image' content={image} />
       </Head>
       <div className='dark:text-gray-400'>
         <CowsayifyHeader />
@@ -38,21 +62,6 @@ export const CowsayifyLayout = (props: {
         <CowListLoader />
 
         <div className={classes.body}>{props.children}</div>
-        {/* <div className={classesPrint.notPrintable}>
-        <div className={classes.links}>
-          {l.map(cowsayifyLinks, (c) => {
-            return (
-              <div className={classes.link} key={c.href}>
-                <Link href={'/' + c.href}>
-                  <a>{c.text}</a>
-                </Link>
-              </div>
-            )
-          })}
-        </div>
-        <hr />
-        <div className={classes.body}>{props.children}</div>
-      </div> */}
       </div>
     </>
   )

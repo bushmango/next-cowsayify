@@ -1,7 +1,0 @@
-@use 'sass:color';
-$thickness: 7px;
-$color1: green;
-$highlightColor: color.adjust($color1, $lightness: 10%);
-
-$squareRadius: 3px;
-$roundRadius: 20px;

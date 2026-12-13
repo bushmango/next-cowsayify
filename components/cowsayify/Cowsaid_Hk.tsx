@@ -16,9 +16,15 @@ export const Cowsaid_Hk_getServerSideProps: GetServerSideProps = async (
       return { notFound: true }
     }
     let prefetched = await apiCowsGet.getCow(hk) // sosCowsay.prefetchCow(hk)
+    if (!prefetched.item) {
+      // A real 404 so search engines don't index missing cows
+      return { notFound: true }
+    }
     return { props: { hk, prefetched } }
   } catch (err) {
-    console.log(err)
+    console.error('cowsaid prefetch failed', err)
+    // Temporary server trouble, not a missing cow
+    context.res.statusCode = 503
     return {
       props: {
         hk: (context.params as any)?.hk || '',

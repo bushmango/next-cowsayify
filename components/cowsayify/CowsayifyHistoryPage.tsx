@@ -10,10 +10,6 @@ import { FriendlyError } from './FriendlyError'
 import { Loader } from './Loader'
 import { friendlyErrors } from './siteStatus'
 
-// interface IDataListItem {
-//   text: string
-//   action: string
-// }
 // interface IDataList {
 //   Items: []
 //   Count: number
@@ -25,19 +21,15 @@ export const CowsayifyHistoryPage = (props: {
   serverStateHistory?: any
 }) => {
   return (
-    <CowsayifyLayout>
+    <CowsayifyLayout
+      title='History'
+      description='Messages people have made the cow say with Cowsayify.'
+      path='/history'
+    >
       <CowsayifyHistoryContainer {...props} />
     </CowsayifyLayout>
   )
 }
-
-// History.getInitialProps = async ({ req }) => {
-//   const fromServer = !!req
-//   await minionHistory.fetchHistory()
-//   return {
-//     serverStateHistory: minionHistory.dehydrate(fromServer),
-//   }
-// }
 
 export const CowsayifyHistoryContainer = (props: {
   serverStateHistory?: any

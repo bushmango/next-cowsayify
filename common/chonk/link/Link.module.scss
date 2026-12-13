@@ -1,7 +1,0 @@
-@use '../styles/mixins.module.scss' as *;
-@use '../styles/base.module.scss' as *;
-
-.link {
-  margin: 5px;
-  @include focus();
-}

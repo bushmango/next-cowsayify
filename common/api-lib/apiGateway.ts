@@ -48,40 +48,4 @@ export async function gateway(req: NextApiRequest, res: NextApiResponse) {
   }
 
   await pathAction(req, res)
-
-  // if (path === '/ping') {
-  //   return
-  // }
-
-  // if (path.startsWith('/account')) {
-  //   if (path === '/account/login') {
-  //     await apiAccount.login(req, res)
-  //     return
-  //   }
-  // }
-
-  // if (path.startsWith('/people')) {
-  //   if (path === '/people/count') {
-  //     await apiPeople.count(req, res)
-  //     return
-  //   }
-  //   if (path === '/people/search') {
-  //     await apiPeople.search(req, res)
-  //     return
-  //   }
-  // }
-
-  // return postJson(req, res, async (req, user) => {
-  //   let showDeleted = apiArguments.getArgumentBoolean(req, 'showDeleted')
-  //   let organization = user?.organization
-
-  //   let query = db.from(table).select().where({ organization })
-
-  //   if (!showDeleted) {
-  //     query.where('deleted', false)
-  //   }
-  //   let results = await query.count()
-
-  //   return { count: results[0].count }
-  // })
 }

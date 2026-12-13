@@ -8,6 +8,10 @@ const noop = () => {}
 export const GA_TRACKING_ID =
   process.env.GA_TRACKING_ID || 'ga-tracking-id-not-set'
 
+// Only GA4 ids (G-XXXX) still collect data; Universal Analytics (UA-) was shut down in 2023.
+// The strict pattern also keeps the id safe to put in the inline script.
+export const isEnabled = () => /^G-[A-Z0-9]+$/.test(GA_TRACKING_ID)
+
 export const getGtag = () => {
   if (browser.windowExists) {
     return (browser.getWindow() as any).gtag || noop

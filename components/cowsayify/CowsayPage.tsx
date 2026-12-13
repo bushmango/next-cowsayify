@@ -10,7 +10,7 @@ import { CowListLoader } from './CowListLoader'
 
 export const CowsayPage = (props: any) => {
   return (
-    <CowsayifyLayout title='Make the cow say something'>
+    <CowsayifyLayout title='Make the cow say something' path='/'>
       <Cowsay />
     </CowsayifyLayout>
   )

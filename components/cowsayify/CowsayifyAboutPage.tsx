@@ -5,21 +5,22 @@ import { CowsayifyLayout } from './CowsayifyLayout'
 import { DisplayCow } from './DisplayCow'
 
 const keywords = [
-  'serverless-api',
-  'serverless-frontent',
-  'full-stack-serverless',
   'next.js',
   'react',
-  'dynamodb',
-  'aws',
-  'lambda',
   'typescript',
+  'serverless-api',
+  'serverless-frontend',
+  'full-stack-serverless',
+  'vercel',
+  'aws',
+  'dynamodb',
   'server-side-rendering',
-  'sass',
   'tailwindcss',
+  'sass',
   'jotai',
   'state-management',
   'responsive-design',
+  'dark-mode',
 ]
 
 function Section(props: any) {
@@ -28,7 +29,11 @@ function Section(props: any) {
 
 export function CowsayifyAboutPage(props: {}) {
   return (
-    <CowsayifyLayout>
+    <CowsayifyLayout
+      title='About'
+      description='About Cowsayify, the classic cowsay Linux command converted for the web.'
+      path='/about'
+    >
       <CowsayifyAbout />
     </CowsayifyLayout>
   )
@@ -39,8 +44,8 @@ export const CowsayifyAbout = () => {
     <div>
       <H1>About cowsayify</H1>
       <Section>
-        Originally made by Tony Monroe, cowsay is an iconic lunux command to
-        send messages
+        Originally made by Tony Monroe, cowsay is an iconic Linux command for
+        sending messages
       </Section>
       <Section>
         <a href='https://en.wikipedia.org/wiki/Cowsay'>Wikipedia: Cowsay</a>

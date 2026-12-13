@@ -7,7 +7,11 @@ import { DisplayCow } from './DisplayCow'
 
 export const CowsPage = () => {
   return (
-    <CowsayifyLayout>
+    <CowsayifyLayout
+      title='Cows'
+      description='Meet the herd: every cow, dragon, koala and friend you can use in Cowsayify.'
+      path='/cows'
+    >
       <Cows />
     </CowsayifyLayout>
   )

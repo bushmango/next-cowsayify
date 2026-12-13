@@ -19,7 +19,11 @@ const news = [
 
 export const CowsayifyNewsPage = () => {
   return (
-    <CowsayifyLayout>
+    <CowsayifyLayout
+      title='News'
+      description='The latest updates to Cowsayify, told by the cow.'
+      path='/news'
+    >
       <CowsayifyNews />
     </CowsayifyLayout>
   )

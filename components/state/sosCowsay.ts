@@ -114,13 +114,3 @@ export async function fetchHistory() {
     })
   })
 }
-
-// export function updateMakeCowForm(
-//   field: keyof IFormCowsayOptions,
-//   newVal: string,
-// ) {
-//   // console.log('changes', field, newVal)
-//   getSos().change((ds) => {
-//     ds.makeCowForm[field] = newVal
-//   })
-// }

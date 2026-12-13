@@ -5,18 +5,33 @@ import { DisplayCow } from './DisplayCow'
 import { FriendlyError } from './FriendlyError'
 import { friendlyErrors } from './siteStatus'
 
+function getCowText(prefetched: any): string {
+  try {
+    return JSON.parse(prefetched?.item?.options || '{}').text || ''
+  } catch (err) {
+    return ''
+  }
+}
+
 export const CowsaidPage = (props: { hk: string; prefetched?: any }) => {
+  const cowText = getCowText(props.prefetched)
+  const shortText =
+    cowText.length > 60 ? cowText.substring(0, 57).trim() + '...' : cowText
   return (
-    <CowsayifyLayout>
+    <CowsayifyLayout
+      title={shortText ? `The cow says: ${shortText}` : 'A cow said something'}
+      description={
+        cowText
+          ? `The cow says: ${cowText.substring(0, 150)}`
+          : 'See what the cow said on Cowsayify.'
+      }
+      path={props.hk ? '/cowsaid/' + encodeURIComponent(props.hk) : undefined}
+      noIndex={!props.prefetched?.isSuccess}
+    >
       <Cowsaid {...props} />
     </CowsayifyLayout>
   )
 }
-
-// Cowsaid.getInitialProps = async ({ query }) => {
-//   const { key } = query
-//   return await minionCowsay.fetchCow(key)
-// }
 
 export const Cowsaid = (props: { hk: string; prefetched?: any }) => {
   let { hk, prefetched } = props
@@ -79,9 +94,6 @@ export const Cowsaid = (props: { hk: string; prefetched?: any }) => {
           </div>
         )}
         <DisplayCow options={options} />
-        {/* <div className='flex justify-center text-gray-400 mt-10'>
-          Psst... share this link - {window.location.href}
-        </div> */}
       </>
     )
   } catch (err) {

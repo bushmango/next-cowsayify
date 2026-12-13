@@ -12,7 +12,11 @@ export const CowsayifyFortunePage = (props: {
   serverStateHistory?: any
 }) => {
   return (
-    <CowsayifyLayout>
+    <CowsayifyLayout
+      title='Fortune'
+      description='Let the cow tell your fortune with a random classic fortune cookie message.'
+      path='/fortune'
+    >
       <CowsayifyFortune {...props} />
     </CowsayifyLayout>
   )
