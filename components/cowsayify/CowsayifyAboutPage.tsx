@@ -70,7 +70,7 @@ export const CowsayifyAbout = () => {
 
       <DisplayCow
         options={{
-          text: 'Copyright 2018-2022 Steve Bushman\nMIT License\nhttps://github.com/bushmango/next-cowsayify',
+          text: 'Copyright 2018-2026 Steve Bushman\nMIT License\nhttps://github.com/bushmango/next-cowsayify',
           action: 'say',
         }}
       />
