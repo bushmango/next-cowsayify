@@ -2,6 +2,8 @@ import { useEffect } from 'react'
 import { sosCowsay } from '../state/sosCowsay-sidecar'
 import { CowsayifyLayout } from './CowsayifyLayout'
 import { DisplayCow } from './DisplayCow'
+import { FriendlyError } from './FriendlyError'
+import { friendlyErrors } from './siteStatus'
 
 export const CowsaidPage = (props: { hk: string; prefetched?: any }) => {
   return (
@@ -54,8 +56,9 @@ export const Cowsaid = (props: { hk: string; prefetched?: any }) => {
       }
     }
 
-    if (state.requestGetCow.error) {
-      text = '404 cow not found!'
+    const isLoadError = !!state.requestGetCow.error
+    if (isLoadError) {
+      text = 'This cow is out to pasture. Try again soon!'
       options = { d: true }
     } else if (state.requestGetCow.isFetching) {
       text = 'Loading...'
@@ -67,6 +70,14 @@ export const Cowsaid = (props: { hk: string; prefetched?: any }) => {
     options.text = text
     return (
       <>
+        {isLoadError && (
+          <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
+            <FriendlyError
+              message={friendlyErrors.cowLoad}
+              onRetry={() => sosCowsay.fetchCow(hk)}
+            />
+          </div>
+        )}
         <DisplayCow options={options} />
         {/* <div className='flex justify-center text-gray-400 mt-10'>
           Psst... share this link - {window.location.href}
@@ -75,6 +86,6 @@ export const Cowsaid = (props: { hk: string; prefetched?: any }) => {
     )
   } catch (err) {
     console.error(err)
-    return <>Error</>
+    return <FriendlyError message={friendlyErrors.cowLoad} />
   }
 }

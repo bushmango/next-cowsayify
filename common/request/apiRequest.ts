@@ -70,7 +70,7 @@ export async function request<T extends {}>(
       let json = await result.json()
 
       if (json.error || json.isError) {
-        r = createError<T>(r, json.error)
+        r = createError<T>(r, json.error || json.errorType || 'request-failed')
         if (onProgress) {
           onProgress(r)
         }
@@ -94,7 +94,7 @@ export async function request<T extends {}>(
       return r
     }
   } catch (err) {
-    r = createError<T>(r, err)
+    r = createError<T>(r, err || 'network-error')
     if (onProgress) {
       onProgress(r)
     }

@@ -14,6 +14,8 @@ import {
 } from '../state/cowsay'
 import { sosCowsay } from '../state/sosCowsay-sidecar'
 import { cowListAtom } from './CowListLoader'
+import { FriendlyError } from './FriendlyError'
+import { friendlyErrors } from './siteStatus'
 
 const alwaysShowMOOd = true
 
@@ -41,6 +43,22 @@ export const CowsayOptions = (props: {}) => {
   let [cowList] = useAtom(cowListAtom)
 
   let [isSharing, setIsSharing] = useState(false)
+  let [shareError, setShareError] = useState('')
+
+  const share = async () => {
+    setIsSharing(true)
+    setShareError('')
+    let didShare = false
+    try {
+      didShare = await sosCowsay.doShare(cowOptions)
+    } catch (err) {
+      console.error('share failed', err)
+    }
+    if (!didShare) {
+      setShareError(friendlyErrors.share)
+      setIsSharing(false)
+    }
+  }
 
   const updateForm = (update: Partial<IFormCowsayOptions>) => {
     setCowOptions({ ...cowOptions, ...update })
@@ -164,13 +182,17 @@ export const CowsayOptions = (props: {}) => {
                   </div>
                 </div>
                 <div className='px-4 py-3 bg-gray-50 dark:bg-slate-700 text-right sm:px-6'>
+                  {shareError && (
+                    <div className='text-left'>
+                      <FriendlyError message={shareError} />
+                    </div>
+                  )}
                   <Button
                     disabled={isSharing}
                     spinning={isSharing}
                     onClick={() => {
                       if (!isSharing) {
-                        sosCowsay.doShare(cowOptions)
-                        setIsSharing(true)
+                        share()
                       }
                     }}
                   >

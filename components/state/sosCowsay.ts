@@ -51,10 +51,12 @@ export async function doShare(formOptions: IFormCowsayOptions) {
       })
     },
   )
-  if (result.isSuccess) {
-    let hk = result.response.hk
+  let hk = result.isSuccess && !result.error ? result.response?.hk : null
+  if (hk) {
     Router.push('/cow/' + hk)
+    return true
   }
+  return false
 }
 
 // Convert our internal options into cowsay-specific options

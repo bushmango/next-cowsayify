@@ -21,9 +21,10 @@ export const Cowsaid_Hk_getServerSideProps: GetServerSideProps = async (
     console.log(err)
     return {
       props: {
-        hk: 'err',
+        hk: (context.params as any)?.hk || '',
         prefetched: {
-          isSucess: false,
+          isSuccess: false,
+          isError: true,
           item: null,
         },
       },

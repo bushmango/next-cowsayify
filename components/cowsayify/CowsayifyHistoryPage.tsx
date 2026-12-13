@@ -6,7 +6,9 @@ import { sosCowsay } from '../state/sosCowsay-sidecar'
 import css from './CowsayifyHistoryPage.module.scss'
 import { CowsayifyLayout } from './CowsayifyLayout'
 import { DisplayCow } from './DisplayCow'
+import { FriendlyError } from './FriendlyError'
 import { Loader } from './Loader'
+import { friendlyErrors } from './siteStatus'
 
 // interface IDataListItem {
 //   text: string
@@ -58,10 +60,23 @@ export const CowsayifyHistory = (props: { serverStateHistory?: any }) => {
   const state = sosCowsay.useSubscribe()
   let { requestGetHistory } = state
 
-  if (!requestGetHistory || !requestGetHistory.response) {
+  if (requestGetHistory?.error) {
+    return (
+      <>
+        <FriendlyError
+          message={friendlyErrors.history}
+          onRetry={() => sosCowsay.fetchHistory()}
+        />
+        <DisplayCow
+          options={
+            { text: 'The herd is out to pasture. Back soon!', d: true } as any
+          }
+        />
+      </>
+    )
+  }
+  if (!requestGetHistory || !requestGetHistory.response?.result) {
     return <Loader />
-  } else if (requestGetHistory.error) {
-    return <div>Error</div>
   }
 
   let items: {

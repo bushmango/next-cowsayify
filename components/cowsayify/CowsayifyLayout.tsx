@@ -4,6 +4,7 @@ import React, { useEffect } from 'react'
 import { darkmodeAtom } from '../../next-core/form2/DarkmodeToggle'
 import { CowListLoader } from './CowListLoader'
 import { CowsayifyHeader } from './CowsayifyHeader'
+import { MaintenanceBanner } from './MaintenanceBanner'
 import classes from './CowsayifyLayout.module.scss'
 
 // ' bg-white dark:bg-slate-800 '
@@ -33,6 +34,7 @@ export const CowsayifyLayout = (props: {
       </Head>
       <div className='dark:text-gray-400'>
         <CowsayifyHeader />
+        <MaintenanceBanner />
         <CowListLoader />
 
         <div className={classes.body}>{props.children}</div>
