@@ -40,7 +40,8 @@ export function getDynamo() {
     const accessKeyId = process.env.APP_AWS_ACCESS_KEY_ID
     const secretAccessKey = process.env.APP_AWS_SECRET_ACCESS_KEY
     _dynamoDb = new DynamoDBClient({
-      region: process.env.APP_AWS_REGION,
+      // The cowsay table lives in us-east-1
+      region: process.env.APP_AWS_REGION || 'us-east-1',
       // Fall back to the default AWS credential chain when not set explicitly
       credentials:
         accessKeyId && secretAccessKey
