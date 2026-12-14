@@ -69,8 +69,8 @@ export const CowsayifyAbout = () => {
       </Section>
 
       <Section>
-        More good stuff at <br />
-        <a href='https://stevebushman.com'>https://stevebushman.com</a>
+        Cowsayify is an art project courtesy of <br />
+        <a href='https://steviebeestudios.com'>steviebeestudios.com</a>
       </Section>
 
       <DisplayCow

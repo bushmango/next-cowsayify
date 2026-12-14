@@ -10,6 +10,8 @@ import { classNames } from './classNames'
 export interface ISelectOption {
   value: string
   label?: string
+  // Optional heading; a new heading shows wherever the group changes
+  group?: string
 }
 
 export function SelectOptions(props: {
@@ -50,7 +52,17 @@ export function SelectOptions(props: {
               leaveTo='opacity-0'
             >
               <Listbox.Options className='absolute z-10 mt-1 w-full bg-white shadow-lg max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm dark:bg-gray-800'>
-                {props.options.map((option) => (
+                {props.options.map((option, idx) => (
+                  <Fragment key={option.value}>
+                  {option.group &&
+                    option.group !== props.options[idx - 1]?.group && (
+                      <li
+                        role='presentation'
+                        className='sticky top-0 z-10 bg-gray-100 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-gray-600 dark:bg-gray-700 dark:text-gray-300'
+                      >
+                        {option.group}
+                      </li>
+                    )}
                   <Listbox.Option
                     key={option.value}
                     className={({ active }) =>
@@ -87,6 +99,7 @@ export function SelectOptions(props: {
                       </>
                     )}
                   </Listbox.Option>
+                  </Fragment>
                 ))}
               </Listbox.Options>
             </Transition>

@@ -3,7 +3,11 @@ const cowsay = require('cowsay-browser')
 
 import { ICowOptions } from '../state/cowsay'
 
-export const DisplayCow = (props: { options: ICowOptions }) => {
+export const DisplayCow = (props: {
+  options: ICowOptions
+  // 'card' sizes the box to the cow itself, for grids of cows
+  variant?: 'full' | 'card'
+}) => {
   let { options } = props
 
   if (!options || !options.text) {
@@ -22,6 +26,14 @@ export const DisplayCow = (props: { options: ICowOptions }) => {
     (prev, cur) => (cur.length > prev ? cur.length : prev),
     1,
   )
+  if (props.variant === 'card') {
+    return (
+      <div className='flex max-w-full items-end overflow-x-auto rounded-lg bg-black px-4 py-2 text-white'>
+        <pre className='text-sm leading-snug'>{cowText}</pre>
+      </div>
+    )
+  }
+
   let scale = ''
   if (maxLen > 35) {
     scale = ' scale-75 sm:scale-100'
