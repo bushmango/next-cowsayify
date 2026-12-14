@@ -1,5 +1,5 @@
 // Flip this to false once sharing, shared links and history are working again
-export const showMaintenanceBanner = true
+export const showMaintenanceBanner = false
 
 export const maintenanceMessage =
   "We're doing some server maintenance. Sharing cows, shared cow links and history are taking a short nap while we get them working again. You can still make the cow say anything you like!"
