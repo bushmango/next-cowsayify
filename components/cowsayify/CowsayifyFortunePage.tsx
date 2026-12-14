@@ -27,7 +27,7 @@ export const CowsayifyFortune = (props: { serverStateHistory?: any }) => {
   let [fortuneId, setFortuneId] = useState(0)
 
   useEffect(() => {
-    apiRequest.post<any>('/api/fortune/random', {}, (rs) => {
+    apiRequest.get<any>('/api/fortune', (rs) => {
       setFortune(rs)
     })
   }, [fortuneId])
@@ -37,7 +37,7 @@ export const CowsayifyFortune = (props: { serverStateHistory?: any }) => {
     text = 'Your future is unclear.'
   }
   if (fortune.isSuccess) {
-    text = fortune.response.result
+    text = fortune.response.fortune
     text = text.trim()
     if (text.endsWith('\n') || text.endsWith('\r')) {
       text = text.substring(0, text.length - 1)

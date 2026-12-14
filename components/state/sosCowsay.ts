@@ -4,8 +4,6 @@ import { sos } from '../../common/sos/sos-sidecar'
 import { ICowOptions, IFormCowsayOptions } from './cowsay'
 export const cowsay = require('cowsay-browser')
 
-const host = '/api'
-
 export interface IApiRequestState<T> {
   isPrefetched?: boolean
   isFetching?: boolean
@@ -21,12 +19,11 @@ export interface IStateCowsay {
   requestSave: IApiRequestState<{ hk: string }>
   requestGetCow: IApiRequestState<{ item: { options: string } }>
   requestGetHistory: IApiRequestState<{
-    result: {
-      Items: {
-        createdDateTime: string
-        options: string
-      }[]
-    }
+    items: {
+      hk: string
+      createdDateTime: string
+      options: string
+    }[]
   }>
 }
 
@@ -41,7 +38,7 @@ export const useSubscribe = sos.createUseSubscribe(getSos)
 export async function doShare(formOptions: IFormCowsayOptions) {
   let options = calcOptions(formOptions)
   let result = await apiRequest.post<any>(
-    '/api/cows/save',
+    '/api/cows',
     {
       options: JSON.stringify(options),
     },
@@ -94,11 +91,8 @@ export function calcOptions(formOptions: IFormCowsayOptions): ICowOptions {
 }
 
 export async function fetchCow(key: string) {
-  return await apiRequest.post<any>(
-    '/api/cows/get',
-    {
-      hk: key,
-    },
+  return await apiRequest.get<any>(
+    '/api/cows/' + encodeURIComponent(key),
     (rs) => {
       getSos().change((ds) => {
         ds.requestGetCow = rs
@@ -108,7 +102,7 @@ export async function fetchCow(key: string) {
 }
 
 export async function fetchHistory() {
-  return await apiRequest.post<any>('/api/cows/history', {}, (rs) => {
+  return await apiRequest.get<any>('/api/cows', (rs) => {
     getSos().change((ds) => {
       ds.requestGetHistory = rs
     })

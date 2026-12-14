@@ -5,22 +5,22 @@ import { CowsaidPage } from '../../components/cowsayify/CowsaidPage'
 
 import { GetServerSideProps } from 'next'
 
-import { apiCowsGet } from '../../api-lib/apiCowsGet-sidecar'
+import { getCow, isValidHk } from '../../api-lib/cows'
 
 export const Cowsaid_Hk_getServerSideProps: GetServerSideProps = async (
   context,
 ) => {
   try {
     const { hk } = context.params as any
-    if (!apiCowsGet.isValidHk(hk)) {
+    if (!isValidHk(hk)) {
       return { notFound: true }
     }
-    let prefetched = await apiCowsGet.getCow(hk) // sosCowsay.prefetchCow(hk)
-    if (!prefetched.item) {
+    const item = await getCow(hk)
+    if (!item) {
       // A real 404 so search engines don't index missing cows
       return { notFound: true }
     }
-    return { props: { hk, prefetched } }
+    return { props: { hk, prefetched: { isSuccess: true, item } } }
   } catch (err) {
     console.error('cowsaid prefetch failed', err)
     // Temporary server trouble, not a missing cow

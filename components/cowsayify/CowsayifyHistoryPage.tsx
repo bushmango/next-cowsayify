@@ -10,12 +10,6 @@ import { FriendlyError } from './FriendlyError'
 import { Loader } from './Loader'
 import { friendlyErrors } from './siteStatus'
 
-// interface IDataList {
-//   Items: []
-//   Count: number
-//   ScannedCount: number
-// }
-
 export const CowsayifyHistoryPage = (props: {
   fromServer?: boolean
   serverStateHistory?: any
@@ -67,7 +61,7 @@ export const CowsayifyHistory = (props: { serverStateHistory?: any }) => {
       </>
     )
   }
-  if (!requestGetHistory || !requestGetHistory.response?.result) {
+  if (!requestGetHistory || !requestGetHistory.response?.items) {
     return <Loader />
   }
 
@@ -75,7 +69,7 @@ export const CowsayifyHistory = (props: { serverStateHistory?: any }) => {
     createdDateTime?: string
     options?: any
     //text?: string
-  }[] = l.map(requestGetHistory.response.result.Items, (c) => {
+  }[] = l.map(requestGetHistory.response.items, (c) => {
     try {
       return {
         createdDateTime: c.createdDateTime || '',

@@ -65,7 +65,8 @@ export async function scan(
   return await docClient.send(
     new ScanCommand({
       TableName: tableMetadata.tableName,
-      ExclusiveStartKey: LastEvaluatedKey,
+      // The SDK v3 marshaller throws on null, so only pass a real key
+      ExclusiveStartKey: LastEvaluatedKey ?? undefined,
       ProjectionExpression,
       Limit,
     }),

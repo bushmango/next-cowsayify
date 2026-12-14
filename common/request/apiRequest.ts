@@ -4,9 +4,14 @@ import {
   createSuccess,
   IApiRequestState,
 } from './apiRequestState'
-import _ from 'lodash'
-import { browser } from '../browser/browser-sidecar'
 import { log } from '../log/log'
+
+export async function get<T extends {}>(
+  url: string,
+  onProgress?: (r: IApiRequestState<T>) => void,
+) {
+  return request<T>('GET', url, undefined, onProgress)
+}
 
 export async function post<T extends {}>(
   url: string,
@@ -16,20 +21,9 @@ export async function post<T extends {}>(
   return request<T>('POST', url, data, onProgress)
 }
 
-let doFetch = async (url: string, options: any) => {
-  let result = await fetch(url, options)
-  return result
-}
-
-let _getDefaultParams = () => {
-  return {}
-}
-export const setGetDefaultParams = (getDefaultParams: () => any) => {
-  _getDefaultParams = getDefaultParams
-}
-
+// Calls one of our app/api route handlers from the browser
 export async function request<T extends {}>(
-  method: string,
+  method: 'GET' | 'POST',
   url: string,
   data?: any,
   onProgress?: (r: IApiRequestState<T>) => void,
@@ -37,71 +31,28 @@ export async function request<T extends {}>(
   if (!url.startsWith('/api/')) {
     throw new Error(`url must start with /api/ ${url}`)
   }
-
-  // Covert to gateway
-  let path = url
-  url = '/api/gateway?path' + path
-
-  if (!browser.documentExists) {
-    // Server
-    const host = process.env.FETCH_SERVER_HOST
-    url = host + url
-    console.log('server-fetch', url)
-  } else {
-    log('fetch', url)
-  }
+  log('fetch', method, url)
 
   let r = createRequesting<T>()
-  if (onProgress) {
-    onProgress(r)
-  }
+  onProgress?.(r)
 
-  data = _.assign({}, _getDefaultParams() || {}, data, { path })
   try {
-    let result = await doFetch(url, {
+    const result = await fetch(url, {
       method,
-      body: method === 'POST' ? JSON.stringify(data) : undefined,
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      body: method === 'POST' ? JSON.stringify(data ?? {}) : undefined,
+      headers:
+        method === 'POST' ? { 'Content-Type': 'application/json' } : undefined,
     })
+    const json = await result.json().catch(() => null)
 
-    if (result.ok) {
-      let json = await result.json()
-
-      if (json.error || json.isError) {
-        r = createError<T>(r, json.error || json.errorType || 'request-failed')
-        if (onProgress) {
-          onProgress(r)
-        }
-      } else {
-        r = createSuccess<T>(r, json)
-        if (onProgress) {
-          onProgress(r)
-        }
-      }
-      return r
+    if (result.ok && json && !json.error) {
+      r = createSuccess<T>(r, json)
     } else {
-      r = createError<T>(r, {
-        isError: true,
-        error: result.status,
-        text: result.statusText,
-        errorType: 'server-request',
-      })
-      if (onProgress) {
-        onProgress(r)
-      }
-      return r
+      r = createError<T>(r, json?.error || `http-${result.status}`)
     }
   } catch (err) {
     r = createError<T>(r, err || 'network-error')
-    if (onProgress) {
-      onProgress(r)
-    }
-    return r
   }
-}
-
-export async function getFile<T extends {}>(url: string, data: any) {
-  return request<T>('GETFILE', url, data, () => {})
+  onProgress?.(r)
+  return r
 }
