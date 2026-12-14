@@ -5,6 +5,7 @@ import {
 } from '@heroicons/react/24/outline'
 import Link from 'next/link'
 import { NextRouter, useRouter } from 'next/router'
+import { useState } from 'react'
 import { DarkmodeToggle } from '../../next-core/form2/DarkmodeToggle'
 import { cowsayifyLinks } from './cowsayifyLinks'
 
@@ -17,8 +18,32 @@ function classNames(...classes: string[]) {
   return classes.filter(Boolean).join(' ')
 }
 
-export function CowsayifyHeader() {
+// collapsible: start as just the cow logo in the top right (used on shared
+// cow pages so the cow is the focus); clicking it shows the full header
+export function CowsayifyHeader(props: { collapsible?: boolean }) {
   const router = useRouter()
+  const [expanded, setExpanded] = useState(false)
+
+  if (props.collapsible && !expanded) {
+    return (
+      <div className='flex justify-end px-4 pt-3 sm:px-6 lg:px-8'>
+        <button
+          type='button'
+          onClick={() => setExpanded(true)}
+          aria-expanded={false}
+          aria-label='Show the Cowsayify menu'
+          title='Menu'
+          className='rounded-lg opacity-70 transition hover:opacity-100 focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-indigo-500'
+        >
+          <img
+            className='h-12 w-auto rounded-lg'
+            src='/images/cowsayify-logo.png'
+            alt=''
+          />
+        </button>
+      </div>
+    )
+  }
 
   return (
     <div className='min-h-full'>

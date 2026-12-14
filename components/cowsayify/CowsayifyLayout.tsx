@@ -18,11 +18,16 @@ export const CowsayifyLayout = (props: {
   // Path for the canonical URL, e.g. '/news'. Omit for pages that shouldn't have one.
   path?: string
   noIndex?: boolean
+  // Absolute URL of a 1200x630 link-preview picture; defaults to the site icon
+  image?: string
+  imageAlt?: string
+  // Hide the header behind the cow logo until clicked
+  collapsibleHeader?: boolean
 }) => {
   const title = (props.title || 'Cowsay') + ' | Cowsayify.com'
   const description = props.description || defaultDescription
   const canonical = props.path !== undefined ? siteUrl + props.path : undefined
-  const image = siteUrl + '/android-chrome-512x512.png'
+  const image = props.image || siteUrl + '/android-chrome-512x512.png'
 
   const isDarkMode = useAtomValue(darkmodeAtom)
 
@@ -51,13 +56,26 @@ export const CowsayifyLayout = (props: {
         <meta property='og:description' content={description} />
         {canonical && <meta property='og:url' content={canonical} />}
         <meta property='og:image' content={image} />
-        <meta name='twitter:card' content='summary' />
+        {props.image && (
+          <>
+            <meta property='og:image:type' content='image/png' />
+            <meta property='og:image:width' content='1200' />
+            <meta property='og:image:height' content='630' />
+            {props.imageAlt && (
+              <meta property='og:image:alt' content={props.imageAlt} />
+            )}
+          </>
+        )}
+        <meta
+          name='twitter:card'
+          content={props.image ? 'summary_large_image' : 'summary'}
+        />
         <meta name='twitter:title' content={title} />
         <meta name='twitter:description' content={description} />
         <meta name='twitter:image' content={image} />
       </Head>
       <div className='dark:text-gray-400'>
-        <CowsayifyHeader />
+        <CowsayifyHeader collapsible={props.collapsibleHeader} />
         <MaintenanceBanner />
         <CowListLoader />
 

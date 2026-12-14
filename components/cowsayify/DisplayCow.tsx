@@ -1,12 +1,15 @@
 // import cowsay from 'cowsay-browser'
 const cowsay = require('cowsay-browser')
 
+import { ReactNode } from 'react'
 import { ICowOptions } from '../state/cowsay'
 
 export const DisplayCow = (props: {
   options: ICowOptions
   // 'card' sizes the box to the cow itself, for grids of cows
   variant?: 'full' | 'card'
+  // Shown in the box's top-right corner, e.g. a share button
+  overlay?: ReactNode
 }) => {
   let { options } = props
 
@@ -47,10 +50,13 @@ export const DisplayCow = (props: {
   return (
     <div
       className={
-        'm-4 max-w-7xl mx-auto sm:px-6 lg:px-8 bg-black text-white flex justify-center rounded-xl'
+        'relative m-4 max-w-7xl mx-auto sm:px-6 lg:px-8 bg-black text-white flex justify-center rounded-xl'
       }
     >
       <pre className={scale}>{cowText}</pre>
+      {props.overlay && (
+        <div className='absolute right-2 top-2'>{props.overlay}</div>
+      )}
     </div>
   )
 }

@@ -10,6 +10,7 @@ import { CowsayifyLayout } from './CowsayifyLayout'
 import { DisplayCow } from './DisplayCow'
 import { FriendlyError } from './FriendlyError'
 import { Loader } from './Loader'
+import { ShareCow } from './ShareCow'
 import { friendlyErrors } from './siteStatus'
 
 export const CowsayifyHistoryPage = (props: {
@@ -144,12 +145,16 @@ export const CowsayifyHistory = (props: { serverStateHistory?: any }) => {
       <HistoryPager page={shownPage} totalPages={totalPages} />
       {l.map(items, (c) => (
         <div key={c.hk}>
-          <div className={css.date}>
-            {c.createdDateTime
-              ? DateTime.fromISO(c.createdDateTime).toLocaleString(
-                  DateTime.DATETIME_MED,
-                )
-              : 'Before history'}
+          {/* Date on the left, share icon on the right (outside the link) */}
+          <div className='flex items-center justify-between'>
+            <div className={css.date}>
+              {c.createdDateTime
+                ? DateTime.fromISO(c.createdDateTime).toLocaleString(
+                    DateTime.DATETIME_MED,
+                  )
+                : 'Before history'}
+            </div>
+            <ShareCow hk={c.hk} />
           </div>
           <Link
             href={'/cow/' + c.hk}

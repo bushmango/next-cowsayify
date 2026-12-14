@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
 import { sosCowsay } from '../state/sosCowsay-sidecar'
-import { CowsayifyLayout } from './CowsayifyLayout'
+import { CowsayifyLayout, siteUrl } from './CowsayifyLayout'
 import { DisplayCow } from './DisplayCow'
 import { FriendlyError } from './FriendlyError'
+import { ShareCow } from './ShareCow'
 import { friendlyErrors } from './siteStatus'
 
 function getCowText(prefetched: any): string {
@@ -27,6 +28,15 @@ export const CowsaidPage = (props: { hk: string; prefetched?: any }) => {
       }
       path={props.hk ? '/cowsaid/' + encodeURIComponent(props.hk) : undefined}
       noIndex={!props.prefetched?.isSuccess}
+      // A picture of this cow for link previews (Messenger, texts...)
+      image={
+        props.prefetched?.isSuccess && props.hk
+          ? `${siteUrl}/og/cow/${encodeURIComponent(props.hk)}`
+          : undefined
+      }
+      imageAlt={cowText ? `ASCII art cow saying: ${shortText}` : undefined}
+      // Let the cow take center stage; the menu is one click away
+      collapsibleHeader
     >
       <Cowsaid {...props} />
     </CowsayifyLayout>
@@ -83,6 +93,9 @@ export const Cowsaid = (props: { hk: string; prefetched?: any }) => {
     }
 
     options.text = text
+    // Only offer sharing once a real cow has loaded
+    const canShare =
+      !!data?.item && !isLoadError && !state.requestGetCow.isFetching
     return (
       <>
         {isLoadError && (
@@ -93,7 +106,10 @@ export const Cowsaid = (props: { hk: string; prefetched?: any }) => {
             />
           </div>
         )}
-        <DisplayCow options={options} />
+        <DisplayCow
+          options={options}
+          overlay={canShare ? <ShareCow hk={hk} /> : undefined}
+        />
       </>
     )
   } catch (err) {
