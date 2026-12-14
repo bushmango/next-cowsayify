@@ -1,5 +1,7 @@
 import l from 'lodash'
 import { DateTime } from 'luxon'
+import Link from 'next/link'
+import { useRouter } from 'next/router'
 import { useEffect } from 'react'
 import { H1 } from '../../next-core/form2/typography/Headers'
 import { sosCowsay } from '../state/sosCowsay-sidecar'
@@ -38,10 +40,62 @@ export const CowsayifyHistoryContainer = (props: {
   )
 }
 
+function readPage(value: unknown): number {
+  const page = parseInt(typeof value === 'string' ? value : '1', 10)
+  return Number.isFinite(page) && page > 0 ? page : 1
+}
+
+const pagerLinkClass =
+  'rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700'
+const pagerDisabledClass =
+  'rounded-md border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-400 dark:border-gray-700 dark:text-gray-500'
+
+const HistoryPager = (props: { page: number; totalPages: number }) => {
+  const { page, totalPages } = props
+  if (totalPages <= 1) {
+    return null
+  }
+  const pageHref = (p: number) => (p <= 1 ? '/history' : `/history?page=${p}`)
+  return (
+    <nav
+      aria-label='History pages'
+      className='my-4 flex items-center justify-between gap-4'
+    >
+      {page > 1 ? (
+        <Link href={pageHref(page - 1)} className={pagerLinkClass}>
+          ← Newer
+        </Link>
+      ) : (
+        <span className={pagerDisabledClass} aria-disabled='true'>
+          ← Newer
+        </span>
+      )}
+      <span className='text-sm text-gray-600 dark:text-gray-300'>
+        Page {page} of {totalPages}
+      </span>
+      {page < totalPages ? (
+        <Link href={pageHref(page + 1)} className={pagerLinkClass}>
+          Older →
+        </Link>
+      ) : (
+        <span className={pagerDisabledClass} aria-disabled='true'>
+          Older →
+        </span>
+      )}
+    </nav>
+  )
+}
+
 export const CowsayifyHistory = (props: { serverStateHistory?: any }) => {
+  const router = useRouter()
+  const page = readPage(router.query.page)
+
   useEffect(() => {
-    sosCowsay.fetchHistory()
-  }, [])
+    if (router.isReady) {
+      sosCowsay.fetchHistory(page)
+      window.scrollTo({ top: 0 })
+    }
+  }, [router.isReady, page])
 
   const state = sosCowsay.useSubscribe()
   let { requestGetHistory } = state
@@ -51,7 +105,7 @@ export const CowsayifyHistory = (props: { serverStateHistory?: any }) => {
       <>
         <FriendlyError
           message={friendlyErrors.history}
-          onRetry={() => sosCowsay.fetchHistory()}
+          onRetry={() => sosCowsay.fetchHistory(page)}
         />
         <DisplayCow
           options={
@@ -61,32 +115,35 @@ export const CowsayifyHistory = (props: { serverStateHistory?: any }) => {
       </>
     )
   }
-  if (!requestGetHistory || !requestGetHistory.response?.items) {
+  if (
+    !requestGetHistory ||
+    requestGetHistory.isFetching ||
+    !requestGetHistory.response?.items
+  ) {
     return <Loader />
   }
+  const { totalPages, page: shownPage } = requestGetHistory.response
 
   let items: {
-    createdDateTime?: string
-    options?: any
-    //text?: string
+    hk: string
+    createdDateTime: string
+    options: any
   }[] = l.map(requestGetHistory.response.items, (c) => {
+    let options: any
     try {
-      return {
-        createdDateTime: c.createdDateTime || '',
-        options: JSON.parse(c.options),
-      }
+      options = JSON.parse(c.options)
     } catch (err) {
-      return { text: 'JSON error' }
+      options = { text: 'JSON error' }
     }
+    return { hk: c.hk, createdDateTime: c.createdDateTime || '', options }
   })
 
-  items = l.sortBy(items, ['createdDateTime']).reverse()
-
+  // The server already sends each page newest first
   return (
     <>
-      {l.map(items, (c, cIdx) => (
-        <div key={cIdx}>
-          {/* item{c.text} {c.action} */}
+      <HistoryPager page={shownPage} totalPages={totalPages} />
+      {l.map(items, (c) => (
+        <div key={c.hk}>
           <div className={css.date}>
             {c.createdDateTime
               ? DateTime.fromISO(c.createdDateTime).toLocaleString(
@@ -94,9 +151,16 @@ export const CowsayifyHistory = (props: { serverStateHistory?: any }) => {
                 )
               : 'Before history'}
           </div>
-          <DisplayCow options={c.options} />
+          <Link
+            href={'/cow/' + c.hk}
+            aria-label={'Open this cow: ' + (c.options?.text || 'Moo')}
+            className='block rounded-md transition hover:opacity-90 hover:ring-2 hover:ring-indigo-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500'
+          >
+            <DisplayCow options={c.options} />
+          </Link>
         </div>
       ))}
+      <HistoryPager page={shownPage} totalPages={totalPages} />
     </>
   )
 }

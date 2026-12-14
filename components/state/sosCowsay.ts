@@ -24,6 +24,10 @@ export interface IStateCowsay {
       createdDateTime: string
       options: string
     }[]
+    page: number
+    pageSize: number
+    total: number
+    totalPages: number
   }>
 }
 
@@ -101,8 +105,8 @@ export async function fetchCow(key: string) {
   )
 }
 
-export async function fetchHistory() {
-  return await apiRequest.get<any>('/api/cows', (rs) => {
+export async function fetchHistory(page = 1) {
+  return await apiRequest.get<any>('/api/cows?page=' + page, (rs) => {
     getSos().change((ds) => {
       ds.requestGetHistory = rs
     })

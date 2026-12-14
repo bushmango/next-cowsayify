@@ -64,6 +64,9 @@ export const GoogleFonts = () => {
   )
 }
 
+// Runs before the page paints: start dark, unless the visitor picked light
+const darkModeScript = `try{if(localStorage.getItem('darkmode')==='false'){document.body.classList.remove('dark','bg-slate-800')}}catch(e){}`
+
 export default class MyDocument extends Document {
   render() {
     return (
@@ -74,8 +77,11 @@ export default class MyDocument extends Document {
           <GoogleAnalyticsTags />
           <GoogleFonts />
         </Head>
-        <Main />
-        <NextScript />
+        <body className='dark bg-slate-800'>
+          <script dangerouslySetInnerHTML={{ __html: darkModeScript }} />
+          <Main />
+          <NextScript />
+        </body>
       </Html>
     )
   }

@@ -4,10 +4,11 @@ import { errorJson, json, shortShared, withErrors } from '../../../api-lib/http'
 // Always run on request; caching is handled by Cache-Control at the CDN
 export const dynamic = 'force-dynamic'
 
-// GET /api/cows: recent shared cows, newest first
-export const GET = withErrors('cows.list', async () => {
-  const items = await listHistory()
-  return json({ isSuccess: true, items }, { cache: shortShared })
+// GET /api/cows?page=N: shared cows, newest first, one page at a time
+export const GET = withErrors('cows.list', async (request: Request) => {
+  const page = parseInt(new URL(request.url).searchParams.get('page') || '1', 10)
+  const history = await listHistory(Number.isFinite(page) ? page : 1)
+  return json({ isSuccess: true, ...history }, { cache: shortShared })
 })
 
 // POST /api/cows { options: string }: share a cow, returns its hk

@@ -4,8 +4,10 @@ import { dynamo } from '../common/dynamo/dynamo-sidecar'
 import { log } from '../common/log/log'
 import { IDynamoCowsay, razCowsay } from './dynamoCowsay'
 
-// Cap how much of the table one anonymous request can read
-const HISTORY_LIMIT = 100
+// Cows per history page
+export const HISTORY_PAGE_SIZE = 20
+// Safety cap on how much of the table one history request reads
+const HISTORY_MAX_ITEMS = 2000
 
 // Cow text plus settings; keeps one request from storing huge items
 const MAX_OPTIONS_LENGTH = 10000
@@ -23,19 +25,45 @@ export async function getCow(hk: string): Promise<CowSummary | null> {
   return (result.Item as CowSummary | undefined) ?? null
 }
 
-export async function listHistory(): Promise<CowSummary[]> {
-  log('cows', 'history')
-  const result = await dynamo.scan(
-    razCowsay,
-    undefined,
-    'hk, options, createdDateTime',
-    HISTORY_LIMIT,
-  )
-  const items = (result.Items ?? []) as CowSummary[]
-  // Newest first
-  return items.sort((a, b) =>
+export interface HistoryPage {
+  items: CowSummary[]
+  page: number
+  pageSize: number
+  total: number
+  totalPages: number
+}
+
+// A scan isn't ordered, so read the (small) table, sort newest first,
+// then slice out the requested page so pages stay in order
+export async function listHistory(page: number): Promise<HistoryPage> {
+  log('cows', 'history', page)
+  let all: CowSummary[] = []
+  let startKey: Record<string, unknown> | undefined
+  do {
+    const result = await dynamo.scan(
+      razCowsay,
+      startKey,
+      'hk, options, createdDateTime',
+    )
+    all = all.concat((result.Items ?? []) as CowSummary[])
+    startKey = result.LastEvaluatedKey
+  } while (startKey && all.length < HISTORY_MAX_ITEMS)
+
+  all.sort((a, b) =>
     (b.createdDateTime || '').localeCompare(a.createdDateTime || ''),
   )
+
+  const total = all.length
+  const totalPages = Math.max(1, Math.ceil(total / HISTORY_PAGE_SIZE))
+  const current = Math.min(Math.max(1, page), totalPages)
+  const start = (current - 1) * HISTORY_PAGE_SIZE
+  return {
+    items: all.slice(start, start + HISTORY_PAGE_SIZE),
+    page: current,
+    pageSize: HISTORY_PAGE_SIZE,
+    total,
+    totalPages,
+  }
 }
 
 export type SaveCowResult =

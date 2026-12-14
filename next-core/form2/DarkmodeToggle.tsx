@@ -5,7 +5,8 @@ import { useNextjsAtomWithStorage } from '../util/jotaiNextjs'
 import { useAtom } from 'jotai'
 import { ClientOnly } from '../util/ClientOnly'
 
-export const darkmodeAtom = useNextjsAtomWithStorage('darkmode', false)
+// Dark by default; a visitor's own choice is kept in localStorage
+export const darkmodeAtom = useNextjsAtomWithStorage('darkmode', true)
 
 function classNames(...classes: string[]) {
   return classes.filter(Boolean).join(' ')
