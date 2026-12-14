@@ -1,7 +1,7 @@
 import { useAtom } from 'jotai'
 import Link from 'next/link'
 import { H1, Subheader } from '../../next-core/form2/typography/Headers'
-import { cowGroupLabels, cowLabel, groupCows } from '../state/cowGroups'
+import { cowLabel, groupCows } from '../state/cowGroups'
 import { cowListAtom } from './CowListLoader'
 import { CowsayifyLayout } from './CowsayifyLayout'
 import { DisplayCow } from './DisplayCow'
@@ -64,22 +64,15 @@ export const Cows = () => {
   if (cowList.length < 1) {
     return <Loader />
   }
-  const { standard, extended } = groupCows(cowList)
+  const groups = groupCows(cowList)
 
   return (
     <div>
       <H1>Cows</H1>
       <Subheader>These are the 'cows' you can use with cowsayify</Subheader>
-      <CowGroup
-        title={cowGroupLabels.standard}
-        blurb='Classic cows, and a few friends drawn the same way.'
-        cows={standard}
-      />
-      <CowGroup
-        title={cowGroupLabels.extended}
-        blurb='Frogs, dragons, koalas and the rest of the extended herd.'
-        cows={extended}
-      />
+      {groups.map((g) => (
+        <CowGroup key={g.key} title={g.label} blurb={g.blurb} cows={g.cows} />
+      ))}
     </div>
   )
 }

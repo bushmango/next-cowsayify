@@ -1,9 +1,35 @@
-// Sorts the cowsay "cows" into classic cow-shaped ones and everything else
+// Sorts the cowsay "cows" into three groups, shown in this order:
+// classic cows, smaller other animals, then the big extended drawings
+
+export interface ICowGroup {
+  key: 'standard' | 'animals' | 'extended'
+  label: string
+  blurb: string
+}
+
+export const cowGroups: ICowGroup[] = [
+  {
+    key: 'standard',
+    label: 'Standard cows',
+    blurb: 'Classic cows, and a few friends drawn the same way.',
+  },
+  {
+    key: 'animals',
+    label: 'Other animals',
+    blurb: 'Small and mid-sized critters: koalas, kitties, frogs and more.',
+  },
+  {
+    key: 'extended',
+    label: 'Extended cows',
+    blurb: 'The big ones: dragons, turkeys, turtles and other large-format art.',
+  },
+]
 
 // Drawn as a cow, or in the same classic cow shape
-export const standardCowNames = [
+const standardCowNames = [
   'default',
   'cower',
+  'flaming-sheep',
   'moofasa',
   'moose',
   'mutilated',
@@ -16,15 +42,36 @@ export const standardCowNames = [
   'www',
 ]
 
-const standardSet = new Set(standardCowNames)
+// Small and mid-sized drawings that aren't cow-shaped
+const otherAnimalNames = [
+  'bud-frogs',
+  'bunny',
+  'cheese',
+  'chick',
+  'chicken-and-egg',
+  'elephant',
+  'elephant-in-snake',
+  'hellokitty',
+  'kitty',
+  'koala',
+  'kosh',
+  'luke-koala',
+  'meow',
+  'milk',
+  'ren',
+  'squirrel',
+  'stimpy',
+  'tux',
+  'vader-koala',
+]
 
-export const cowGroupLabels = {
-  standard: 'Standard cows',
-  extended: 'Extended cows',
-}
+const groupOf: Record<string, ICowGroup['key']> = {}
+standardCowNames.forEach((c) => (groupOf[c] = 'standard'))
+otherAnimalNames.forEach((c) => (groupOf[c] = 'animals'))
 
-export function isStandardCow(name: string) {
-  return standardSet.has(name)
+// Anything not listed (including cows added later) counts as extended
+export function cowGroupKey(name: string): ICowGroup['key'] {
+  return groupOf[name] || 'extended'
 }
 
 // "default" shows as "Cow", dashes become spaces: "bud-frogs" -> "Bud frogs"
@@ -34,15 +81,15 @@ export function cowLabel(name: string) {
   return label.length > 0 ? label[0].toUpperCase() + label.substring(1) : label
 }
 
-// Standard cows first ("Cow" leading), then the extended herd, each A-Z
+// Each group in display order, its cows A-Z ("Cow" always first)
 export function groupCows(cowList: string[]) {
   const byLabel = (a: string, b: string) => {
     if (a === 'default') return -1
     if (b === 'default') return 1
     return cowLabel(a).localeCompare(cowLabel(b))
   }
-  return {
-    standard: cowList.filter((c) => isStandardCow(c)).sort(byLabel),
-    extended: cowList.filter((c) => !isStandardCow(c)).sort(byLabel),
-  }
+  return cowGroups.map((group) => ({
+    ...group,
+    cows: cowList.filter((c) => cowGroupKey(c) === group.key).sort(byLabel),
+  }))
 }

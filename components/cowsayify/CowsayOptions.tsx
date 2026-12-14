@@ -12,7 +12,7 @@ import {
   ISelectOption,
   modes,
 } from '../state/cowsay'
-import { cowGroupLabels, cowLabel, groupCows } from '../state/cowGroups'
+import { cowLabel, groupCows } from '../state/cowGroups'
 import { sosCowsay } from '../state/sosCowsay-sidecar'
 import { cowListAtom } from './CowListLoader'
 import { FriendlyError } from './FriendlyError'
@@ -70,20 +70,10 @@ export const CowsayOptions = (props: {}) => {
   cowType = cowType.replace(/\-/g, ' ')
   let cowLine = `What the ${cowType} ${cowAction}`
 
-  // Standard cows first, then the extended herd, with a heading for each
-  const { standard, extended } = groupCows(cowList)
-  const modifiedCowList: ISelectOption[] = [
-    ...standard.map((c) => ({
-      value: c,
-      label: cowLabel(c),
-      group: cowGroupLabels.standard,
-    })),
-    ...extended.map((c) => ({
-      value: c,
-      label: cowLabel(c),
-      group: cowGroupLabels.extended,
-    })),
-  ]
+  // Same groups as /cows, in the same order, with a heading for each
+  const modifiedCowList: ISelectOption[] = groupCows(cowList).flatMap((g) =>
+    g.cows.map((c) => ({ value: c, label: cowLabel(c), group: g.label })),
+  )
 
   return (
     <Constrainer>
