@@ -21,8 +21,8 @@ export const CowsayifyLayout = (props: {
   // Absolute URL of a 1200x630 link-preview picture; defaults to the site icon
   image?: string
   imageAlt?: string
-  // Hide the header behind the cow logo until clicked
-  collapsibleHeader?: boolean
+  // Replace the header with a small "Cowsayify" home link
+  minimalHeader?: boolean
 }) => {
   const title = (props.title || 'Cowsay') + ' | Cowsayify.com'
   const description = props.description || defaultDescription
@@ -75,7 +75,7 @@ export const CowsayifyLayout = (props: {
         <meta name='twitter:image' content={image} />
       </Head>
       <div className='dark:text-gray-400'>
-        <CowsayifyHeader collapsible={props.collapsibleHeader} />
+        <CowsayifyHeader minimal={props.minimalHeader} />
         <MaintenanceBanner />
         <CowListLoader />
 

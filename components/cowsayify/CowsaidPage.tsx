@@ -35,8 +35,8 @@ export const CowsaidPage = (props: { hk: string; prefetched?: any }) => {
           : undefined
       }
       imageAlt={cowText ? `ASCII art cow saying: ${shortText}` : undefined}
-      // Let the cow take center stage; the menu is one click away
-      collapsibleHeader
+      // Let the cow take center stage; "Cowsayify" links home
+      minimalHeader
     >
       <Cowsaid {...props} />
     </CowsayifyLayout>

@@ -2,9 +2,11 @@ import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react'
 import {
   CheckIcon,
   LinkIcon,
+  PencilSquareIcon,
   QrCodeIcon,
   ShareIcon,
 } from '@heroicons/react/24/outline'
+import Link from 'next/link'
 import { QRCodeSVG } from 'qrcode.react'
 import { useState } from 'react'
 import { siteUrl } from './CowsayifyLayout'
@@ -68,6 +70,10 @@ const SharePanel = (props: { hk: string }) => {
           <QrCodeIcon className='h-5 w-5' aria-hidden='true' />
           QR code
         </button>
+        <Link href='/' className={iconButton}>
+          <PencilSquareIcon className='h-5 w-5' aria-hidden='true' />
+          Make your own cow
+        </Link>
       </div>
       <span className='sr-only' aria-live='polite'>
         {copied ? 'Link copied' : ''}

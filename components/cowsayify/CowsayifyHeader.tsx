@@ -5,7 +5,6 @@ import {
 } from '@heroicons/react/24/outline'
 import Link from 'next/link'
 import { NextRouter, useRouter } from 'next/router'
-import { useState } from 'react'
 import { DarkmodeToggle } from '../../next-core/form2/DarkmodeToggle'
 import { cowsayifyLinks } from './cowsayifyLinks'
 
@@ -18,29 +17,22 @@ function classNames(...classes: string[]) {
   return classes.filter(Boolean).join(' ')
 }
 
-// collapsible: start as just the cow logo in the top right (used on shared
-// cow pages so the cow is the focus); clicking it shows the full header
-export function CowsayifyHeader(props: { collapsible?: boolean }) {
+// minimal: just a small "Cowsayify" home link in the top right, in the same
+// white-on-black monospace as the cow art (used on shared cow pages so the
+// cow is the focus)
+export function CowsayifyHeader(props: { minimal?: boolean }) {
   const router = useRouter()
-  const [expanded, setExpanded] = useState(false)
 
-  if (props.collapsible && !expanded) {
+  if (props.minimal) {
     return (
       <div className='flex justify-end px-4 pt-3 sm:px-6 lg:px-8'>
-        <button
-          type='button'
-          onClick={() => setExpanded(true)}
-          aria-expanded={false}
-          aria-label='Show the Cowsayify menu'
-          title='Menu'
-          className='rounded-lg opacity-70 transition hover:opacity-100 focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-indigo-500'
+        <Link
+          href='/'
+          title='Make your own cow on Cowsayify'
+          className='rounded-lg bg-black px-3 py-1.5 font-mono text-base text-white transition hover:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500'
         >
-          <img
-            className='h-12 w-auto rounded-lg'
-            src='/images/cowsayify-logo.png'
-            alt=''
-          />
-        </button>
+          Cowsayify
+        </Link>
       </div>
     )
   }
