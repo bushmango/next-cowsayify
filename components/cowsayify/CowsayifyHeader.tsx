@@ -25,7 +25,7 @@ export function CowsayifyHeader(props: { minimal?: boolean }) {
 
   if (props.minimal) {
     return (
-      <div className='flex justify-end px-4 pt-3 sm:px-6 lg:px-8'>
+      <div className='flex justify-start px-4 pt-3 sm:px-6 lg:px-8'>
         <Link
           href='/'
           title='Make your own cow on Cowsayify'
